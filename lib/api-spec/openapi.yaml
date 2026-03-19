@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DEN Flight Deals API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User signup and preferences
+  - name: deals
+    description: Flight deal management
 paths:
   /healthz:
     get:
@@ -24,6 +27,163 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/signup:
+    post:
+      operationId: signupUser
+      tags: [users]
+      summary: Sign up user for deal alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/{email}:
+    get:
+      operationId: getUserByEmail
+      tags: [users]
+      summary: Get user by email
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateUserPreferences
+      tags: [users]
+      summary: Update user preferences
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePreferencesRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /deals:
+    get:
+      operationId: getDeals
+      tags: [deals]
+      summary: Get all current flight deals
+      parameters:
+        - name: region
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [domestic, europe, mexico_caribbean, all]
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: minScore
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [good, great, insane]
+      responses:
+        "200":
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deal"
+
+  /deals/refresh:
+    post:
+      operationId: refreshDeals
+      tags: [deals]
+      summary: Manually trigger deal fetching
+      responses:
+        "200":
+          description: Deals refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefreshResult"
+
+  /deals/test-email:
+    post:
+      operationId: sendTestEmail
+      tags: [deals]
+      summary: Send test email digest to user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestEmailRequest"
+      responses:
+        "200":
+          description: Email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +194,147 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    SignupRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        maxBudget:
+          type: number
+        regions:
+          type: array
+          items:
+            type: string
+            enum: [domestic, europe, mexico_caribbean, all]
+        notificationsEnabled:
+          type: boolean
+      required:
+        - email
+        - maxBudget
+        - regions
+
+    UpdatePreferencesRequest:
+      type: object
+      properties:
+        maxBudget:
+          type: ["number", "null"]
+        regions:
+          type: ["array", "null"]
+          items:
+            type: string
+            enum: [domestic, europe, mexico_caribbean, all]
+        notificationsEnabled:
+          type: ["boolean", "null"]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        maxBudget:
+          type: number
+        regions:
+          type: array
+          items:
+            type: string
+        notificationsEnabled:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - email
+        - maxBudget
+        - regions
+        - notificationsEnabled
+        - createdAt
+
+    Deal:
+      type: object
+      properties:
+        id:
+          type: integer
+        destination:
+          type: string
+        destinationCity:
+          type: string
+        destinationCountry:
+          type: string
+        region:
+          type: string
+        price:
+          type: number
+        baselinePrice:
+          type: number
+        discountPercent:
+          type: number
+        score:
+          type: string
+          enum: [good, great, insane]
+        scoreLabel:
+          type: string
+        departureDate:
+          type: string
+        returnDate:
+          type: string
+        bookingLink:
+          type: string
+        airline:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - destination
+        - destinationCity
+        - destinationCountry
+        - region
+        - price
+        - baselinePrice
+        - discountPercent
+        - score
+        - scoreLabel
+        - departureDate
+        - returnDate
+        - bookingLink
+        - createdAt
+
+    RefreshResult:
+      type: object
+      properties:
+        dealsFound:
+          type: integer
+        dealsStored:
+          type: integer
+        message:
+          type: string
+      required:
+        - dealsFound
+        - dealsStored
+        - message
+
+    TestEmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+        - email

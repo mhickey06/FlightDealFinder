@@ -1,0 +1,221 @@
+Alright Molly, this is a great “build in a weekend but actually useful” idea. I’ll give you a Replit-ready prompt that you can paste directly into Ghostwriter / AI Agent and get a working MVP.
+
+This is scoped tightly to:
+	•	DEN only
+	•	batch deals (cron)
+	•	email alerts
+	•	rule-based scoring (no ML)
+
+⸻
+
+🚀 Replit Build Prompt (Copy/Paste)
+
+Build a full-stack web app called “DEN Flight Deals” that finds and emails users cheap flight deals from Denver International Airport (DEN).
+
+⸻
+
+🧱 Tech Stack Requirements
+	•	Backend: Python (FastAPI)
+	•	Frontend: Simple HTML + Tailwind (or minimal React if needed)
+	•	Database: SQLite
+	•	Scheduler: APScheduler (cron jobs)
+	•	Email: SendGrid or SMTP (Gmail)
+	•	External API: Amadeus Flight Offers API (or mock data if API key missing)
+
+⸻
+
+🎯 MVP Features
+
+1. User Signup
+	•	Collect:
+	•	Email
+	•	Budget (max price, e.g. $500)
+	•	Preferred regions:
+	•	Domestic
+	•	Europe
+	•	Mexico/Caribbean
+	•	“Anywhere”
+	•	Store in SQLite
+
+⸻
+
+2. Deal Fetcher (Batch Job)
+
+Run 2x per day (cron job)
+	•	Always search from:
+	•	Origin: DEN
+	•	Query flights to:
+	•	NYC (JFK, LGA)
+	•	LAX
+	•	Chicago (ORD)
+	•	Miami (MIA)
+	•	London (LHR)
+	•	Paris (CDG)
+	•	Cancun (CUN)
+	•	Travel window:
+	•	30–90 days out
+
+⸻
+
+3. Rule-Based Deal Scoring
+
+Create a function:
+
+def score_deal(price, baseline_price):
+    discount = (baseline_price - price) / baseline_price
+
+    if discount > 0.5:
+        return "🔥 INSANE DEAL"
+    elif discount > 0.3:
+        return "💥 GREAT DEAL"
+    elif discount > 0.2:
+        return "👍 GOOD DEAL"
+    else:
+        return None
+
+Use hardcoded baseline prices:
+
+BASELINES = {
+    "LAX": 200,
+    "JFK": 250,
+    "ORD": 180,
+    "MIA": 300,
+    "CUN": 400,
+    "LHR": 900,
+    "CDG": 850
+}
+
+Only keep deals rated GOOD or better
+
+⸻
+
+4. Deal Storage
+
+Store:
+	•	destination
+	•	price
+	•	baseline
+	•	score
+	•	departure/return dates
+	•	booking link
+
+⸻
+
+5. Email Alerts
+
+Send daily email digest:
+
+Subject:
+
+🔥 DEN Flight Deals Under $500
+
+Body example:
+
+Denver → Paris: $420 (normally $850) 💥 GREAT DEAL
+Dates: May 10–May 18
+
+Denver → NYC: $120 (normally $250) 🔥 INSANE DEAL
+Dates: April 5–April 9
+
+Only send deals:
+	•	under user’s budget
+	•	matching preferred region
+
+⸻
+
+6. Basic UI
+
+Pages:
+	•	/ → Landing page
+	•	/signup → email + preferences form
+	•	/success → confirmation
+
+No login required (MVP)
+
+⸻
+
+7. Project Structure
+
+/app
+  main.py
+  models.py
+  db.py
+  deals.py
+  emailer.py
+  scheduler.py
+/templates
+  index.html
+  signup.html
+
+
+⸻
+
+8. API Endpoints
+
+POST /signup
+GET /run-deals (manual trigger for testing)
+
+
+⸻
+
+9. Environment Variables
+
+AMADEUS_API_KEY=
+AMADEUS_SECRET=
+SENDGRID_API_KEY=
+FROM_EMAIL=
+
+
+⸻
+
+10. Nice-to-Have (if time permits)
+	•	“Test email” button
+	•	Store last sent deals to avoid duplicates
+	•	Add unsubscribe link
+
+⸻
+
+🧪 Seed Data Mode (if no API key)
+
+If flight API fails:
+	•	Generate fake deals like:
+
+{
+  "destination": "CDG",
+  "price": 420,
+  "baseline": 850,
+  "dates": "May 10–May 18"
+}
+
+
+⸻
+
+✅ Success Criteria
+	•	User signs up with email + preferences
+	•	Cron job runs and generates deals
+	•	Emails are sent with relevant deals
+	•	Deals are filtered by budget + region
+	•	No ML, simple rule-based scoring
+
+⸻
+
+💡 My Take (quick product note)
+
+This is actually a killer MVP because:
+	•	hyper-local (DEN) → less noise
+	•	actionable (email, not app clutter)
+	•	fast to validate (you’ll know in a week if people click)
+
+If you wanted to get scrappy:
+👉 Post this in a Denver FB group or Nextdoor
+👉 “I built a free flight deal alert for DEN—want in?”
+
+You’ll get signal fast.
+
+⸻
+
+If you want next step, I can:
+	•	generate the actual FastAPI code
+	•	or help you differentiate this into something fundable
+
+Just say the word.
